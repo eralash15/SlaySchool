@@ -19,7 +19,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);height:auto}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:"Inter","Helvetica Neue",Arial,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 /* фон: белые блики, сквозь которые «преломляется» стекло */
 .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.blob{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,rgba(255,255,255,.15) 60%,transparent 72%);filter:blur(18px);opacity:.85;animation:float 18s ease-in-out infinite}
+.blob{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,rgba(255,255,255,.15) 60%,transparent 72%);will-change:transform;opacity:.85;animation:float 18s ease-in-out infinite}
 .b1{width:340px;height:340px;top:-60px;left:-80px}
 .b2{width:260px;height:260px;top:38%;right:-90px;animation-delay:-6s;opacity:.6}
 .b3{width:420px;height:420px;bottom:-140px;left:12%;animation-delay:-11s;opacity:.5}
@@ -28,7 +28,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:"Inter","Helvetic
 main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:20px 16px 100px}
 .glass{
   background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
-  backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border:1px solid var(--edge);border-radius:28px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.08),0 18px 50px rgba(0,0,0,.55);
   position:relative;overflow:hidden}
@@ -151,15 +151,62 @@ footer .contact{display:block;margin-top:12px;font-size:14px;letter-spacing:.03e
 footer .contact a{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;letter-spacing:.12em}
 
-/* вход через Google */
-#gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+/* экран входа и регистрации */
+#gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));background:#050505;overflow-y:auto;transition:opacity .55s ease,visibility .55s}
 #gate[hidden]{display:none}
-.gcard{position:relative;width:min(440px,100%);padding:36px 22px 26px;text-align:center}
+#gate.out{opacity:0;visibility:hidden}
+.gorbs{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.gorbs i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,rgba(255,255,255,.12) 55%,transparent 70%);will-change:transform;animation:orb 16s ease-in-out infinite}
+.gorbs i:nth-child(1){width:320px;height:320px;top:-80px;left:-90px}
+.gorbs i:nth-child(2){width:240px;height:240px;bottom:-60px;right:-70px;animation-delay:-5s;opacity:.7}
+.gorbs i:nth-child(3){width:150px;height:150px;top:46%;left:62%;animation-delay:-9s;opacity:.45}
+@keyframes orb{50%{transform:translate3d(30px,-40px,0) scale(1.08)}}
+.gboot{position:relative;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.18);border-top-color:#fff;animation:spin .8s linear infinite}
+.gboot[hidden]{display:none}
+.gcard{position:relative;width:min(420px,100%);margin:auto;padding:34px 22px 24px;text-align:center;animation:gin .8s cubic-bezier(.2,1,.3,1) both}
+.gcard[hidden]{display:none}
 .gcard>*{position:relative}
-.gcard h2{margin:0 0 12px;font-size:32px;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
-.gcard p{margin:0 0 6px;color:var(--muted);font-size:14px;line-height:1.5}
-.gcard .btn{margin-top:22px}
-#gerr{min-height:18px;margin-top:12px;font-size:13px;color:#fff}
+@keyframes gin{from{opacity:0;transform:translate3d(0,36px,0) scale(.96)}}
+#gate.out .gcard{transform:scale(1.05);opacity:0;transition:transform .55s ease,opacity .45s ease}
+.glogo{margin-bottom:22px;font-size:clamp(38px,12vw,54px);font-weight:900;line-height:.95;letter-spacing:-.04em;text-transform:uppercase}
+.glogo span{display:block;background:linear-gradient(180deg,#fff 25%,rgba(255,255,255,.35));-webkit-background-clip:text;background-clip:text;color:transparent;animation:grise .8s cubic-bezier(.2,1,.3,1) both}
+.glogo span:nth-child(2){animation-delay:.12s}
+@keyframes grise{from{opacity:0;transform:translate3d(0,22px,0)}}
+.gtabs{position:relative;display:flex;padding:4px;margin-bottom:18px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18)}
+.gtabs button{flex:1;position:relative;z-index:1;padding:11px 6px;font:inherit;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:none;border:0;cursor:pointer;transition:color .3s}
+.gtabs button.on{color:#000}
+.gind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(180deg,#fff,#cfcfcf);transition:transform .4s cubic-bezier(.3,1.2,.4,1)}
+.gtabs.up .gind{transform:translate3d(100%,0,0)}
+.fld{position:relative;display:block;margin-bottom:12px;text-align:left}
+.fld[hidden]{display:none}
+.fld input{width:100%;padding:23px 16px 8px;font:inherit;font-size:16px;color:var(--fg);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-radius:16px;outline:none;transition:border-color .2s,background .2s}
+.fld input:focus{border-color:#fff;background:rgba(255,255,255,.08)}
+.fld span{position:absolute;left:17px;top:17px;font-size:16px;color:rgba(255,255,255,.45);pointer-events:none;transform-origin:left top;transition:transform .2s ease,color .2s}
+.fld input:focus+span,.fld input:not(:placeholder-shown)+span{transform:translate3d(0,-10px,0) scale(.72);color:var(--muted)}
+#gform.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translate3d(-8px,0,0)}40%,80%{transform:translate3d(8px,0,0)}}
+#gsubmit{margin-top:6px}
+#gsubmit .sp{display:none;width:16px;height:16px;margin-left:10px;border:2px solid rgba(0,0,0,.25);border-top-color:#000;border-radius:50%;vertical-align:-3px;animation:spin .7s linear infinite}
+#gsubmit.load .sp{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gor{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.gor::before,.gor::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.2)}
+.btn.ghost{margin-top:0;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.ghost:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 30px rgba(255,255,255,.12)}
+#gerr,#verr{min-height:20px;margin-top:14px;font-size:13px;line-height:1.4;color:#fff}
+.gnote{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+.glink{padding:0;font:inherit;color:#fff;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#gverify h2{margin:0 0 10px;font-size:26px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+#gverify p{margin:0 0 4px;color:var(--muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#gverify .btn{margin-top:20px}
+#gverify .btn.ghost{margin-top:10px}
+#gverify .glink{margin-top:16px;font-size:13px}
+.vmail{width:84px;height:84px;margin:0 auto 18px}
+.vmail svg{width:100%;height:100%;filter:drop-shadow(0 0 12px rgba(255,255,255,.6))}
+.vmail rect,.vmail polyline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s .3s ease forwards}
+.vmail polyline{animation-delay:.9s}
+@media (max-width:700px){.glass{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}.blob{animation:none}}
+@media (prefers-reduced-motion:reduce){.gorbs i,.blob{animation:none}}
 </style>
 </head>
 <body>
@@ -219,12 +266,35 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;lette
   </div>
 </div>
 <div id="gate">
-  <div class="glass gcard">
-    <h2>Slay School</h2>
-    <p>Чтобы голосовать, войди через Google.<br>Один аккаунт — один голос.</p>
-    <p style="font-size:12px">Если открыл ссылку из Telegram и вход не работает, открой её в Chrome или Safari.</p>
-    <button type="button" class="btn" id="gbtn">Войти через Google</button>
+  <div class="gorbs"><i></i><i></i><i></i></div>
+  <div class="gboot" id="gboot"></div>
+
+  <div class="glass gcard" id="gcard" hidden>
+    <div class="glogo"><span>Slay</span><span>School</span></div>
+    <div class="gtabs" id="gtabs"><i class="gind"></i>
+      <button type="button" class="on" data-m="in">Вход</button>
+      <button type="button" data-m="up">Регистрация</button>
+    </div>
+    <form id="gform" novalidate>
+      <label class="fld"><input id="gmail" type="email" inputmode="email" autocomplete="email" placeholder=" "><span>Почта</span></label>
+      <label class="fld"><input id="gpass" type="password" autocomplete="current-password" placeholder=" "><span>Пароль</span></label>
+      <label class="fld" id="gpass2w" hidden><input id="gpass2" type="password" autocomplete="new-password" placeholder=" "><span>Повтори пароль</span></label>
+      <button type="submit" class="btn" id="gsubmit"><b style="font-weight:inherit">Войти</b><i class="sp"></i></button>
+    </form>
+    <div class="gor">или</div>
+    <button type="button" class="btn ghost" id="gbtn">Продолжить с Google</button>
     <div id="gerr"></div>
+    <p class="gnote">Google не открывается? Скорее всего, ты в Telegram: <button type="button" class="glink" id="gcopy">скопируй ссылку</button> и открой в Safari или Chrome. Вход по почте работает везде.</p>
+  </div>
+
+  <div class="glass gcard" id="gverify" hidden>
+    <div class="vmail"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="24" width="76" height="52" rx="9" pathLength="1"/><polyline points="14,29 50,56 86,29" pathLength="1"/></svg></div>
+    <h2>Подтверди почту</h2>
+    <p id="vtext"></p>
+    <button type="button" class="btn" id="vdone">Я подтвердил(а)</button>
+    <button type="button" class="btn ghost" id="vresend">Отправить письмо ещё раз</button>
+    <div id="verr"></div>
+    <button type="button" class="glink" id="vout">Войти с другой почтой</button>
   </div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -244,19 +314,110 @@ const OWNER_EMAIL = "kuzminmatvei81@gmail.com"; // этот аккаунт ви�
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(), fs = firebase.firestore();
 let resolveUser; const userP = new Promise(r => resolveUser = r);
+const gid = id => document.getElementById(id);
+const gate = gid("gate");
+let gmode = "in";
+function gshow(which) {            // boot | login | verify
+  gid("gboot").hidden = which !== "boot";
+  gid("gcard").hidden = which !== "login";
+  gid("gverify").hidden = which !== "verify";
+  gate.hidden = false; gate.classList.remove("out");
+}
+function passGate(u) {
+  resolveUser(u);
+  if (gate.hidden) return;
+  gate.classList.add("out");
+  setTimeout(() => { gate.hidden = true; }, 650);
+}
 auth.onAuthStateChanged(u => {
-  document.getElementById("gate").hidden = !!u;
-  if (u) resolveUser(u);
+  if (!u) { gshow("login"); return; }
+  if (u.emailVerified) { passGate(u); return; }
+  gid("vtext").textContent = "Мы отправили письмо на " + u.email + ". Открой его, нажми на ссылку и вернись сюда.";
+  gid("verr").textContent = "";
+  gshow("verify");
 });
-document.getElementById("gbtn").addEventListener("click", async () => {
-  const p = new firebase.auth.GoogleAuthProvider();
-  try { await auth.signInWithPopup(p); }
+function setMode(m) {
+  gmode = m;
+  gid("gtabs").classList.toggle("up", m === "up");
+  document.querySelectorAll("#gtabs button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  gid("gpass2w").hidden = m !== "up";
+  gid("gsubmit").firstElementChild.textContent = m === "up" ? "Создать аккаунт" : "Войти";
+  gid("gpass").autocomplete = m === "up" ? "new-password" : "current-password";
+  gid("gerr").textContent = "";
+}
+document.querySelectorAll("#gtabs button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.m)));
+function gfail(t) {
+  gid("gerr").textContent = t;
+  const f = gid("gform"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+}
+function gload(on) { gid("gsubmit").classList.toggle("load", on); gid("gsubmit").disabled = on; }
+function gmsg(e) {
+  switch (e && e.code) {
+    case "auth/invalid-credential": case "auth/wrong-password": case "auth/user-not-found": return "Неверная почта или пароль.";
+    case "auth/email-already-in-use": return "Эта почта уже зарегистрирована. Открой вкладку «Вход».";
+    case "auth/weak-password": return "Пароль слишком простой: нужно минимум 6 символов.";
+    case "auth/invalid-email": return "Проверь, правильно ли написана почта.";
+    case "auth/too-many-requests": return "Слишком много попыток. Подожди пару минут.";
+    case "auth/network-request-failed": return "Нет соединения с интернетом.";
+    case "auth/operation-not-allowed": return "Вход по почте не включён в Firebase.";
+    default: return "Не получилось: " + ((e && (e.code || e.message)) || "ошибка");
+  }
+}
+gid("gform").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const email = gid("gmail").value.trim(), pass = gid("gpass").value;
+  if (!email || !pass) { gfail("Введи почту и пароль."); return; }
+  if (gmode === "up" && pass !== gid("gpass2").value) { gfail("Пароли не совпадают."); return; }
+  gid("gerr").textContent = ""; gload(true);
+  try {
+    if (gmode === "up") {
+      const c = await auth.createUserWithEmailAndPassword(email, pass);
+      await c.user.sendEmailVerification();
+    } else await auth.signInWithEmailAndPassword(email, pass);
+  } catch (e) { gfail(gmsg(e)); }
+  gload(false);
+});
+gid("gbtn").addEventListener("click", async () => {
+  gid("gerr").textContent = "";
+  try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
   catch (e) {
-    if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") auth.signInWithRedirect(p);
-    else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request")
-      document.getElementById("gerr").textContent = "Не получилось войти: " + (e.code || e.message);
+    if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
+    gfail("Вход через Google не открылся. Если ты в Telegram, скопируй ссылку и открой её в Safari или Chrome. Или войди по почте.");
   }
 });
+gid("gcopy").addEventListener("click", async () => {
+  const b = gid("gcopy"), url = location.href.split("#")[0];
+  try { await navigator.clipboard.writeText(url); b.textContent = "ссылка скопирована"; }
+  catch (e) {
+    const t = document.createElement("textarea"); t.value = url; document.body.append(t); t.select();
+    try { document.execCommand("copy"); b.textContent = "ссылка скопирована"; } catch (e2) { b.textContent = url; }
+    t.remove();
+  }
+});
+gid("vdone").addEventListener("click", async () => {
+  gid("verr").textContent = "";
+  try {
+    await auth.currentUser.reload();
+    const u = auth.currentUser;
+    if (u && u.emailVerified) { await u.getIdToken(true); passGate(u); }
+    else gid("verr").textContent = "Почта пока не подтверждена. Проверь письмо и папку «Спам».";
+  } catch (e) { gid("verr").textContent = gmsg(e); }
+});
+let vcool = 0;
+gid("vresend").addEventListener("click", async () => {
+  if (vcool) return;
+  const b = gid("vresend");
+  try {
+    await auth.currentUser.sendEmailVerification();
+    gid("verr").textContent = "Письмо отправлено ещё раз.";
+    vcool = 60; b.disabled = true;
+    const t = setInterval(() => {
+      vcool--; b.textContent = vcool > 0 ? "Повторить через " + vcool + " с" : "Отправить письмо ещё раз";
+      if (vcool <= 0) { clearInterval(t); b.disabled = false; }
+    }, 1000);
+  } catch (e) { gid("verr").textContent = gmsg(e); }
+});
+gid("vout").addEventListener("click", () => auth.signOut());
 /* тонкая прослойка: страница общается с Firebase так же, как раньше с Claude */
 window.claude = { use: async (name) => {
   const u = await userP;
