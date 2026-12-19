@@ -119,7 +119,8 @@ input[type=text].bad{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.6)
 .unit .n.tick{animation:tick .45s ease}
 @keyframes tick{from{transform:translateY(-45%);opacity:0;filter:blur(5px)}}
 .unit .l{display:block;margin-top:8px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-#fxclose{margin-top:24px;padding:15px;font-size:14px}
+#fxclose{margin-top:10px;padding:15px;font-size:14px}
+#fxshare{margin-top:24px;padding:15px;font-size:14px}
 .btn[hidden]{display:none}
 .fxa .btn{width:auto;margin-top:24px;padding:15px 34px;font-size:13px;animation:rise .8s 1.9s ease both}
 #fx.go .fxa{pointer-events:none}
@@ -131,7 +132,7 @@ input[type=text].bad{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.6)
 .viewas{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;padding:13px 22px;font:inherit;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--fg);cursor:pointer;white-space:nowrap;border-radius:999px;border:1px solid var(--edge);background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.06));backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 34px rgba(0,0,0,.6)}
 .tabs{display:flex;gap:6px;padding:6px;margin-bottom:20px;border-radius:999px}
 .tabs>*{position:relative}
-.tab{flex:1;padding:14px 8px;font:inherit;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);background:transparent;border:0;border-radius:999px;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.tab{flex:1;padding:14px 6px;font:inherit;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--fg);background:transparent;border:0;border-radius:999px;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
 .tab.on{background:linear-gradient(180deg,#fff,#cfcfcf);color:#000;box-shadow:inset 0 1px 0 #fff,0 6px 26px rgba(255,255,255,.28)}
 #tab-home,#people{animation:paneIn .45s ease both}
 @keyframes paneIn{from{opacity:0;transform:translateY(14px)}}
@@ -151,6 +152,26 @@ footer .contact{display:block;margin-top:12px;font-size:14px;letter-spacing:.03e
 footer .contact a{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;letter-spacing:.12em}
 
+/* итоги */
+#podiumPane{animation:paneIn .45s ease both}
+.pdctl{max-width:420px;margin:0 auto 6px}
+.pdctl .btn{margin-top:0;padding:15px;font-size:14px}
+.pdctl .btn.ghost{margin-top:10px}
+.pd{margin-top:14px;padding:16px 14px 12px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);animation:pdin .7s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(var(--i) * .1s)}
+@keyframes pdin{from{opacity:0;transform:translate3d(0,26px,0) scale(.97)}}
+.pdnom{margin-bottom:10px;font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.pdrow{display:flex;align-items:center;gap:12px;margin-top:8px;padding:11px 12px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);animation:pdrow .6s cubic-bezier(.2,1.2,.3,1) both;animation-delay:calc(var(--i) * .1s + .4s + (2 - var(--k)) * .35s)}
+@keyframes pdrow{from{opacity:0;transform:translate3d(0,16px,0) scale(.94)}}
+.pdrow .m{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;background:rgba(255,255,255,.14);border:1px solid var(--edge)}
+.pdrow .nm{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.pdrow .nm small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--muted)}
+.pdrow .ct{flex:none;font-size:18px;font-weight:900}
+.pdrow.k0{padding:16px 14px;background:linear-gradient(180deg,#fff,#cfcfcf);color:#000;border-color:#fff;box-shadow:0 8px 34px rgba(255,255,255,.28)}
+.pdrow.k0 .m{background:#000;color:#fff;border-color:#000}
+.pdrow.k0 .nm{font-size:19px;font-weight:900}
+.pdrow.k0 .nm small{color:rgba(0,0,0,.6)}
+.pdrow.k0 .ct{font-size:22px}
+.pdnone{color:var(--muted);font-size:14px;padding:6px 2px}
 /* экран входа и регистрации */
 #gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));background:#050505;overflow-y:auto;transition:opacity .55s ease,visibility .55s}
 #gate[hidden]{display:none}
@@ -220,6 +241,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;lette
   <nav class="glass tabs" id="tabs">
     <button type="button" class="tab on" data-t="home">Главная</button>
     <button type="button" class="tab" data-t="members">Участники</button>
+    <button type="button" class="tab" data-t="podium" hidden>Итоги</button>
   </nav>
   <div id="tab-home">
   <div class="glass note">
@@ -242,6 +264,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;lette
     <div id="plist"></div>
     <div class="padd" id="padd"></div>
   </section>
+  <section id="podiumPane" hidden>
+    <p class="rt">Итоги</p>
+    <p class="rs" id="pdsub"></p>
+    <div class="pdctl" id="pdctl" hidden>
+      <button type="button" class="btn" id="pdpub">Опубликовать итоги</button>
+      <button type="button" class="btn ghost" id="pdunpub" hidden>Скрыть итоги</button>
+      <div class="msg" id="pdmsg"></div>
+    </div>
+    <div id="pdlist"></div>
+  </section>
   <footer>SLAY SCHOOL ✦ 2026<span class="contact">Для участия писать в телеграмм <a href="https://t.me/ohuxy" target="_blank" rel="noopener noreferrer">@ohuxy</a></span></footer>
 </main>
 
@@ -262,6 +294,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;lette
         </div>
       </div>
     </div>
+    <button type="button" class="btn ghost" id="fxshare">Поделиться с друзьями</button>
     <button type="button" class="btn" id="fxclose">Закрыть</button>
   </div>
 </div>
@@ -554,12 +587,22 @@ async function restoreMine(){
     showResults();
   }catch(e){}
 }
+async function shareSite(){
+  const url=location.href.split("#")[0];
+  const text="Я проголосовал(а) в Slay School 🖤 Голосуй и ты!";
+  if(navigator.share){
+    try{await navigator.share({title:"Slay School",text,url});return}
+    catch(e){if(e&&e.name==="AbortError")return}
+  }
+  window.open("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text),"_blank","noopener");
+}
 function closeFx(){
   const fx=document.getElementById("fx");
   fxTimers.forEach(t=>{clearInterval(t);clearTimeout(t)});fxTimers=[];
   cancelAnimationFrame(fxRaf);fx.hidden=true;fx.classList.remove("go");
 }
 document.getElementById("fxclose").addEventListener("click",closeFx);
+document.getElementById("fxshare").addEventListener("click",shareSite);
 document.getElementById("fxgo").addEventListener("click",()=>document.getElementById("fx").classList.add("go"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeFx()});
 
@@ -613,7 +656,9 @@ const btn=document.createElement("button");btn.type="submit";btn.className="btn"
 const msg=document.createElement("div");msg.className="msg";
 const cdb=document.createElement("button");cdb.type="button";cdb.className="btn";cdb.hidden=true;cdb.textContent="Перейти на отсчёт";
 cdb.addEventListener("click",()=>celebrate(true));
-form.append(btn,msg,cdb);
+const sdb=document.createElement("button");sdb.type="button";sdb.className="btn ghost";sdb.hidden=true;sdb.style.marginTop="12px";sdb.textContent="Поделиться с друзьями";
+sdb.addEventListener("click",()=>shareSite());
+form.append(btn,msg,cdb,sdb);
 
 /* ---- умное объединение имён ---- */
 const TR={a:"а",b:"б",c:"к",d:"д",e:"е",f:"ф",g:"г",h:"х",i:"и",j:"и",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"к",r:"р",s:"с",t:"т",u:"у",v:"в",w:"в",x:"кс",y:"и",z:"з"};
@@ -700,13 +745,14 @@ async function getDb(){
   return db;
 }
 
-let allBallots=[],roster=[],voted=false;
+let allBallots=[],roster=[],voted=false,published=null;
 async function startSub(){
   const d=await getDb();
   if(!d||subscribed)return;
   subscribed=true;
-  try{d.collection("votes").onSnapshot(snap=>{allBallots=snap.docs.map(x=>x.data());if(owner)render(allBallots);renderPeople()},()=>{})}catch(e){}
+  try{d.collection("votes").onSnapshot(snap=>{allBallots=snap.docs.map(x=>x.data());if(owner)render(allBallots);renderPeople();renderPodium()},()=>{})}catch(e){}
   try{d.collection("people").onSnapshot(snap=>{roster=snap.docs.map(x=>({...x.data(),id:x.id}));renderPeople()},()=>{})}catch(e){}
+  try{d.collection("meta").onSnapshot(snap=>{const r=snap.docs.find(x=>x.id==="results");published=r?r.data():null;renderPodium()},()=>{})}catch(e){}
 }
 async function showResults(){
   voted=true;
@@ -815,7 +861,7 @@ function renderPeople(){
       document.getElementById("psub").textContent=on?"Отмечен — значит, за человека уже голосовали":"Найди участника по имени";
       vb.textContent=on?"Смотреть как участник":"Вернуться в режим владельца";
       if(on)render(allBallots);
-      renderPeople();
+      renderPeople();renderPodium();
     };
     vb.addEventListener("click",()=>view(!owner));
     document.body.append(vb);
@@ -827,10 +873,70 @@ startSub();
 restoreMine();
 
 /* ---- вкладки ---- */
+function computeResults(){
+  const noms={};
+  NOMS.forEach(n=>{
+    const list=tally(allBallots.map(b=>okName((b.answers&&b.answers[n.id])||"")),allBallots.map(b=>(b.classes&&b.classes[n.id])||""));
+    noms[n.id]=list.slice(0,3).map(x=>({name:x.name,cls:x.cls||"",count:x.count}));
+  });
+  return {ts:Date.now(),total:allBallots.length,noms};
+}
+function renderPodium(){
+  const tab=document.querySelector('#tabs [data-t="podium"]');
+  tab.hidden=!(published||owner);
+  const ctl=document.getElementById("pdctl");ctl.hidden=!owner;
+  document.getElementById("pdunpub").hidden=!published;
+  document.getElementById("pdpub").textContent=published?"Обновить итоги":"Опубликовать итоги";
+  const data=published||(owner?computeResults():null);
+  const sub=document.getElementById("pdsub"),box=document.getElementById("pdlist");
+  box.textContent="";
+  if(!data){sub.textContent="Итоги появятся здесь, когда их объявят";setTab(location.hash.slice(1));return}
+  sub.textContent=published
+    ?"Проголосовало: "+data.total
+    :"Предпросмотр: участники этого не видят, пока ты не опубликуешь";
+  NOMS.forEach((n,i)=>{
+    const card=document.createElement("div");card.className="pd";card.style.setProperty("--i",i);
+    const t=document.createElement("div");t.className="pdnom";t.textContent=n.t;card.append(t);
+    const list=(data.noms&&data.noms[n.id])||[];
+    if(!list.length){const e=document.createElement("div");e.className="pdnone";e.textContent="Голосов нет";card.append(e)}
+    list.slice(0,3).forEach((p,k)=>{
+      const r=document.createElement("div");r.className="pdrow k"+k;r.style.setProperty("--k",k);
+      const m=document.createElement("span");m.className="m";m.textContent=k+1;
+      const nm=document.createElement("span");nm.className="nm";nm.textContent=p.name;
+      if(p.cls){const sm=document.createElement("small");sm.textContent=p.cls;nm.append(sm)}
+      const ct=document.createElement("span");ct.className="ct";ct.textContent=p.count;
+      r.append(m,nm,ct);card.append(r);
+    });
+    box.append(card);
+  });
+  setTab(location.hash.slice(1));
+}
+(function(){
+  const pub=document.getElementById("pdpub"),un=document.getElementById("pdunpub"),msgEl=document.getElementById("pdmsg");
+  function arm(b,idle,armed,fn){
+    let t=0;
+    b.addEventListener("click",async()=>{
+      if(!b.dataset.arm){b.dataset.arm="1";b.textContent=armed;t=setTimeout(()=>{delete b.dataset.arm;b.textContent=idle()},3500);return}
+      clearTimeout(t);delete b.dataset.arm;b.disabled=true;
+      try{await fn();msgEl.textContent=""}catch(e){msgEl.textContent="Не получилось: "+(e.code||e.message)}
+      b.disabled=false;b.textContent=idle();
+    });
+  }
+  arm(pub,()=>published?"Обновить итоги":"Опубликовать итоги","Точно опубликовать для всех?",async()=>{
+    const d=await getDb();await d.collection("meta").doc("results").set(computeResults());
+    msgEl.textContent="Готово: итоги видят все.";
+  });
+  arm(un,()=>"Скрыть итоги","Скрыть итоги от всех?",async()=>{
+    const d=await getDb();await d.collection("meta").doc("results").delete();
+  });
+})();
 function setTab(t){
-  if(t!=="members")t="home";
+  const pt=document.querySelector('#tabs [data-t="podium"]');
+  if(t!=="members"&&t!=="podium")t="home";
+  if(t==="podium"&&pt.hidden)t="home";
   document.getElementById("tab-home").hidden=t!=="home";
   document.getElementById("people").hidden=t!=="members";
+  document.getElementById("podiumPane").hidden=t!=="podium";
   document.querySelectorAll("#tabs .tab").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
 }
 document.querySelectorAll("#tabs .tab").forEach(b=>b.addEventListener("click",()=>{
@@ -843,7 +949,7 @@ setTab(location.hash.slice(1));
 
 function lockForm(){
   form.querySelectorAll("input,button.cls").forEach(i=>i.disabled=true);
-  btn.disabled=true;btn.textContent="Голос принят";cdb.hidden=false;
+  btn.disabled=true;btn.textContent="Голос принят";cdb.hidden=false;sdb.hidden=false;
 }
 
 form.addEventListener("submit",async e=>{
