@@ -78,6 +78,32 @@ input[type=text]:disabled{opacity:1;-webkit-text-fill-color:var(--fg);background
 .sug div{padding:13px 18px;font-size:16px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.08)}
 .sug div:last-child{border-bottom:0}
 .sug div:hover{background:rgba(255,255,255,.14)}
+.wrap::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2px solid rgba(255,255,255,.65);border-bottom:2px solid rgba(255,255,255,.65);transform:rotate(45deg);pointer-events:none}
+.wrap input{cursor:pointer;padding-right:46px;caret-color:transparent;text-overflow:ellipsis}
+.wrap input:disabled{cursor:default}
+#pick{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center}
+#pick[hidden]{display:none}
+.pkbg{position:absolute;inset:0;background:rgba(0,0,0,.62);animation:fxin .3s ease both}
+.pksheet{position:relative;width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;animation:sheet .35s cubic-bezier(.2,1,.3,1) both}
+@keyframes sheet{from{transform:translate3d(0,100%,0)}}
+.pksheet>*{position:relative}
+.pkhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pkt{font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.pkx{width:36px;height:36px;border-radius:50%;font:inherit;color:var(--fg);background:var(--glass);border:1px solid var(--edge);cursor:pointer}
+#pks{margin-bottom:10px}
+.pkf{display:flex;gap:8px;margin-bottom:8px}
+.pkf .cls{padding:9px 4px;font-size:13px}
+#pklist{flex:1;min-height:140px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;overscroll-behavior:contain}
+.pkrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px 12px;font:inherit;font-size:16px;color:var(--fg);text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.1);cursor:pointer}
+.pkrow:active{background:rgba(255,255,255,.14)}
+.pkrow .c{flex:none;font-size:12px;color:var(--muted);white-space:nowrap}
+.pkrow.sel{background:rgba(255,255,255,.14);font-weight:800}
+#pkclear{margin-top:10px;padding:14px;font-size:13px}
+.sug{max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sug div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sug .c{flex:none;font-size:12px;color:var(--muted);white-space:nowrap}
+.sug .none{color:var(--muted);cursor:default}
+.sug .none:hover{background:none}
 .clsrow{position:relative;display:flex;gap:10px;margin-top:12px}
 .cls{flex:1;padding:12px;font:inherit;font-size:15px;font-weight:700;color:var(--fg);background:var(--glass);border:1px solid var(--edge);border-radius:999px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:background .2s,color .2s,transform .15s}
 .cls:active{transform:scale(.97)}
@@ -245,8 +271,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;lette
   </nav>
   <div id="tab-home">
   <div class="glass note">
-    <b>Пиши имя строго по форме: «Имя Фамилия», кириллицей.</b> Имена, написанные не по форме (одно слово, латиница, цифры, лишние слова), не засчитываются: голос с таким именем не отправится. Начни вводить — появятся подсказки, выбирай человека из списка. Один человек — один голос.
-  </div>
+    <b>Выбирай участника из списка.</b> Нажми на строку и начни вводить имя, затем выбери нужного человека. Вписать можно только тех, кто есть в списке, класс подставится сам. Один человек — один голос.</div>
 
   <form id="form" autocomplete="off"></form>
 
@@ -472,6 +497,16 @@ window.claude = { use: async (name) => {
   throw new Error("unsupported");
 } };
 </script>
+<div id="pick" hidden>
+  <div class="pkbg" id="pkbg"></div>
+  <div class="glass pksheet">
+    <div class="pkhead"><div class="pkt" id="pkt">Выбери участника</div><button type="button" class="pkx" id="pkx" aria-label="Закрыть">✕</button></div>
+    <input id="pks" type="text" placeholder="Поиск по имени" autocomplete="off">
+    <div class="pkf" id="pkf"></div>
+    <div id="pklist"></div>
+    <button type="button" class="btn ghost" id="pkclear" hidden>Убрать выбор</button>
+  </div>
+</div>
 <script>
 const NOMS=[
   {id:"king",t:"King школы"},
@@ -606,6 +641,64 @@ document.getElementById("fxshare").addEventListener("click",shareSite);
 document.getElementById("fxgo").addEventListener("click",()=>document.getElementById("fx").classList.add("go"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeFx()});
 
+/* ---- выбор участника: окно снизу ---- */
+let pkCur=null,pkCls="";
+function openPick(inp,d,title){
+  pkCur={inp,d};pkCls="";
+  document.getElementById("pkt").textContent=title;
+  document.getElementById("pks").value="";
+  document.getElementById("pkclear").hidden=!inp.value;
+  renderPick();
+  document.getElementById("pick").hidden=false;
+  document.body.style.overflow="hidden";
+}
+function closePick(){
+  document.getElementById("pick").hidden=true;
+  document.body.style.overflow="";pkCur=null;
+}
+function renderPick(){
+  const q=tokens(document.getElementById("pks").value),box=document.getElementById("pklist");
+  document.querySelectorAll("#pkf .cls").forEach(b=>b.classList.toggle("on",(b.dataset.c||"")===pkCls));
+  box.textContent="";
+  const cur=pkCur?pkCur.inp.value:"";
+  const list=knownPeople().filter(p=>{
+    if(pkCls&&p.cls!==pkCls)return false;
+    if(!q.length)return true;
+    const t=tokens(p.name);return q.every(x=>t.some(y=>y.startsWith(x)||tokSim(x,y)));
+  });
+  if(!list.length){
+    const e=document.createElement("p");e.className="rs";e.style.margin="22px 0";
+    e.textContent=roster.length?"Никого не найдено":"Список участников пока пуст";box.append(e);return;
+  }
+  list.forEach(p=>{
+    const b=document.createElement("button");b.type="button";b.className="pkrow"+(p.name===cur?" sel":"");
+    const nm=document.createElement("span");nm.textContent=p.name;
+    const c=document.createElement("span");c.className="c";c.textContent=p.cls;
+    b.append(nm,c);
+    b.addEventListener("click",()=>{
+      if(!pkCur)return;
+      pkCur.inp.value=p.name;pkCur.inp.classList.remove("bad");
+      applyRoster(pkCur.d,pkCur.inp);closePick();
+    });
+    box.append(b);
+  });
+}
+(function(){
+  const f=document.getElementById("pkf");
+  [["","Все"],["9 «а»","9 «а»"],["9 «б»","9 «б»"],["8","8"]].forEach(([c,t])=>{
+    const b=document.createElement("button");b.type="button";b.className="cls";b.dataset.c=c;b.textContent=t;
+    b.addEventListener("click",()=>{pkCls=c;renderPick()});f.append(b);
+  });
+  document.getElementById("pks").addEventListener("input",renderPick);
+  document.getElementById("pkx").addEventListener("click",closePick);
+  document.getElementById("pkbg").addEventListener("click",closePick);
+  document.getElementById("pkclear").addEventListener("click",()=>{
+    if(pkCur){pkCur.inp.value="";pkCur.inp.classList.remove("bad");applyRoster(pkCur.d,pkCur.inp)}
+    closePick();
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("pick").hidden)closePick()});
+})();
+
 /* форма */
 NOMS.forEach((n,i)=>{
   const d=document.createElement("div");d.className="glass cat";
@@ -613,9 +706,8 @@ NOMS.forEach((n,i)=>{
   const num=document.createElement("i");num.textContent=String(i+1).padStart(2,"0");
   l.append(num,document.createTextNode(n.t));
   const wrap=document.createElement("div");wrap.className="wrap";
-  const inp=document.createElement("input");inp.type="text";inp.id="f-"+n.id;inp.maxLength=60;inp.placeholder="Имя и фамилия";
-  const sg=document.createElement("div");sg.className="sug";sg.hidden=true;
-  wrap.append(inp,sg);
+  const inp=document.createElement("input");inp.type="text";inp.id="f-"+n.id;inp.maxLength=60;inp.placeholder="Нажми, чтобы выбрать";inp.readOnly=true;inp.setAttribute("inputmode","none");
+  wrap.append(inp);
   const cr=document.createElement("div");cr.className="clsrow";
   ["9 «а»","9 «б»","8"].forEach(c=>{
     const b=document.createElement("button");b.type="button";b.className="cls";b.textContent=c;
@@ -626,31 +718,7 @@ NOMS.forEach((n,i)=>{
     cr.append(b);
   });
   d.append(l,wrap,cr);form.append(d);
-  const refresh=()=>{
-    const q=tokens(inp.value);sg.textContent="";
-    const hits=q.length?knownNames().filter(nm=>{const t=tokens(nm);return q.every(x=>t.some(y=>y.startsWith(x)||tokSim(x,y)))}).slice(0,5):[];
-    if(!hits.length){sg.hidden=true;return}
-    hits.forEach(nm=>{
-      const it=document.createElement("div");it.textContent=nm;
-      it.addEventListener("pointerdown",ev=>{ev.preventDefault();inp.value=nm;sg.hidden=true;applyRoster(d,inp)});
-      sg.append(it);
-    });
-    sg.hidden=false;
-  };
-  inp.addEventListener("input",ev=>{
-    refresh();
-    applyRoster(d,inp);
-    if(ev.inputType&&ev.inputType.startsWith("delete"))return;
-    const v=inp.value;
-    if(!v.trim()||inp.selectionStart!==v.length)return;
-    const hit=knownNames().find(nm=>nm.length>v.length&&nm.toLowerCase().startsWith(v.toLowerCase()));
-    if(hit){inp.value=hit;inp.setSelectionRange(v.length,hit.length);applyRoster(d,inp)}
-  });
-  inp.addEventListener("keydown",ev=>{
-    if(ev.key==="Enter"&&inp.selectionStart!==inp.selectionEnd){ev.preventDefault();inp.setSelectionRange(inp.value.length,inp.value.length);sg.hidden=true}
-  });
-  inp.addEventListener("focus",refresh);
-  inp.addEventListener("input",()=>inp.classList.remove("bad"));inp.addEventListener("blur",()=>{sg.hidden=true;applyRoster(d,inp);});
+  wrap.addEventListener("click",()=>{if(inp.disabled)return;inp.blur();openPick(inp,d,n.t)});
 });
 const btn=document.createElement("button");btn.type="submit";btn.className="btn";btn.textContent="Проголосовать";
 const msg=document.createElement("div");msg.className="msg";
@@ -708,12 +776,15 @@ function tally(raws,cls){
     cls:([...c.cls.entries()].sort((a,b)=>b[1]-a[1])[0]||[""])[0]
   })).sort((a,b)=>b.count-a.count);
 }
-function knownNames(){
-  const raws=[];
-  allBallots.forEach(b=>Object.values(b.answers||{}).forEach(v=>raws.push(okName(v))));
-  roster.forEach(r=>{if(r&&r.name){raws.push(String(r.name),String(r.name),String(r.name))}});
-  return tally(raws).map(x=>x.name);
+function knownPeople(){
+  return roster.filter(r=>r&&r.name).map(r=>({name:r.name,cls:r.cls||""})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
 }
+function exactPerson(name){
+  const key=a=>[...a].sort().join(" ");
+  return roster.find(r=>r&&r.name&&key(tokens(r.name))===key(tokens(name)))||null;
+}
+function knownNames(){return knownPeople().map(p=>p.name)}
+
 
 function render(ballots){
   tableEl.textContent="";
@@ -954,19 +1025,19 @@ function lockForm(){
 
 form.addEventListener("submit",async e=>{
   e.preventDefault();
-  const answers={},classes={},missing=[],bad=[];let any=false;
+  const answers={},classes={},missing=[],bad=[];
+  if(!roster.length){msg.textContent="Список участников пока пуст, голосовать пока нельзя.";return}let any=false;
   NOMS.forEach(n=>{
     const el=document.getElementById("f-"+n.id);
-    const raw=el.value.replace(/\s+/g," ").trim(),v=okName(raw);
+    const raw=el.value.replace(/\s+/g," ").trim();
     el.classList.remove("bad");
-    if(raw&&!v){bad.push(n.t);el.classList.add("bad");return}
-    if(v){
-      const c=el.closest(".cat").dataset.cls||"";
-      if(!c){missing.push(n.t);return}
-      answers[n.id]=v;classes[n.id]=c;any=true;
+    if(raw){
+      const p=exactPerson(raw);
+      if(!p||!p.cls){bad.push(n.t);el.classList.add("bad");return}
+      answers[n.id]=p.name;classes[n.id]=p.cls;any=true;
     }
   });
-  if(bad.length){msg.textContent="Имя не по форме ("+bad.join(", ")+"). Пиши «Имя Фамилия» кириллицей — иначе голос не засчитается.";return}
+  if(bad.length){msg.textContent="Выбери человека из списка ("+bad.join(", ")+"). Вписать можно только участников из списка.";return}
   if(missing.length){msg.textContent="Выбери класс в номинации: "+missing.join(", ");return}
   if(!any){msg.textContent="Впиши хотя бы одно имя.";return}
   btn.disabled=true;msg.textContent="Отправляем…";
